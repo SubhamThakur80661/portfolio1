@@ -5,16 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>Subham Thakur — Full-Stack &amp; AI Developer</title>
+<title>Subham Thakur — Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;700;800;900&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet" />
 <style>
 * { box-sizing: border-box; }
-::-webkit-scrollbar { display: none; }
+#ph1 ::-webkit-scrollbar { display: none; }
+#ph1 { -ms-overflow-style: none; scrollbar-width: none; }
 html, body {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
         background-color: #000;
       }
 body {
@@ -187,6 +186,7 @@ body.loaded #ph1 .overlay .hero-cta { transition-delay: 0.8s; }}
 #ph2 .topbar .brandline span, #ph2 .topbar .mode span { font-weight: 400; }
 #ph2 .topbar .mode { font-size: clamp(15px, 1.8vw, 21px); }
 #ph2 .frame {
+        touch-action: pan-y;
         position: relative;
         flex: 1 1 auto; min-height: 0;
         border-radius: clamp(16px, 2.4vw, 28px);
@@ -216,6 +216,7 @@ body.loaded #ph1 .overlay .hero-cta { transition-delay: 0.8s; }}
         will-change: transform, visibility;
         text-decoration: none; color: #fff;
         border-radius: 14px; cursor: grab;
+        touch-action: pan-y;
         -webkit-tap-highlight-color: transparent;
       }
 #ph2 .card:active { cursor: grabbing; }
@@ -386,6 +387,7 @@ body.loaded #ph1 .overlay .hero-cta { transition-delay: 0.8s; }}
 #ph3 .stat:nth-child(4) { animation-delay: 0.82s; }
 #ph3 .stat:nth-child(5) { animation-delay: 0.91s; }
 @media (prefers-reduced-motion: reduce) {#ph3 .topbar, #ph3 .card, #ph3 .stage-tag, #ph3 .stat { animation: none !important; }}
+#ph3:not(.inview) .topbar, #ph3:not(.inview) .card, #ph3:not(.inview) .stage-tag, #ph3:not(.inview) .stat { animation-play-state: paused; }
 #ph3 .wrap {
         position: relative;
         z-index: 2;
@@ -801,6 +803,7 @@ body.loaded #ph1 .overlay .hero-cta { transition-delay: 0.8s; }}
 #ph4 .headline-wrap { animation:p4-riseIn .9s cubic-bezier(.22,.9,.3,1) .3s backwards; }
 #ph4 .hero-bottom { animation:p4-fadeUp .8s ease .55s backwards; }
 #ph4 .pre.in { animation:p4-riseIn .65s cubic-bezier(.22,.9,.3,1) var(--rd, 0s) backwards; }
+#ph4:not(.inview) .topbar, #ph4:not(.inview) .hero .pendulum, #ph4:not(.inview) .headline-wrap, #ph4:not(.inview) .hero-bottom { animation-play-state: paused; }
 #ph4 .questions {
     background:var(--page); color:var(--paper);
     padding:clamp(2.6rem,6vw,4.5rem) clamp(1rem, 5vw, 3rem) clamp(3rem,7vw,5rem);
@@ -944,7 +947,8 @@ body{margin:0}
            spilling past it. The final frame is a clear straight
            face — no mask, no glasses. The black spider-web mask and
            round clear-lensed glasses appear only while the visitor
-           hovers over the face at the end of the scroll, fitted to
+           hovers over the face on any frame whose pupils are
+           visible, fitted to
            his eyes, nose and chin at the same scale as the model,
            and fade away when the hover ends. The hover overlay is
            only the mask fabric and the glasses rims — no portrait,
@@ -955,7 +959,7 @@ body{margin:0}
         <div class="sticky" id="p1-sticky">
           <canvas id="p1-seq"></canvas>
 
-          <div class="bg-word" aria-hidden="true"><h1>CREATIVE</h1></div>
+          <div class="bg-word" aria-hidden="true"><h1>DEVELOPER</h1></div>
 
           <div class="circle-wrap" aria-hidden="true"><div id="p1-circle"></div></div>
 
@@ -964,8 +968,8 @@ body{margin:0}
             <div class="overlay-row">
               <div class="col-left">
                 <div class="dash" aria-hidden="true"></div>
-                <h3 class="hero-title">We Create</h3>
-                <p class="hero-subtitle">BOLD IDEAS THAT<br />INSPIRE ACTION.</p>
+                <h3 class="hero-title">I Build</h3>
+                <p class="hero-subtitle">FULL-STACK PRODUCTS,<br />AI AGENTS &amp; AUTOMATIONS.</p>
               </div>
               <div class="col-mid" aria-hidden="true"></div>
               <div class="col-right">
@@ -977,9 +981,9 @@ body{margin:0}
             </div>
             <div class="overlay-foot">
               <div class="socials">
-                <a href="#p1-instagram">Instagram</a>
-                <a href="#p1-twitter">Twitter</a>
-                <a href="#p1-linkedin">Linkedin</a>
+                <a href="https://www.instagram.com/sub_h_zn" target="_blank" rel="noopener">Instagram</a>
+                <a href="https://www.linkedin.com/in/shubhamthakur1030" target="_blank" rel="noopener">Linkedin</a>
+                <a href="https://github.com/SubhamThakur80661" target="_blank" rel="noopener">Github</a>
               </div>
               <div class="copy-note">&copy; 2026 SUBHAM THAKUR. All Rights Reserved.</div>
             </div>
@@ -1300,11 +1304,88 @@ body{margin:0}
         var ACC_S = 0.568, ACC_X = 47, ACC_Y = 10; /* mask px -> frame px (1280x672 space), re-fitted to the final frame: pupil midpoint, inter-pupil distance and chin re-measured on both portraits and cross-checked until all three agreed */
         var PATCH_X = 920, PATCH_Y = 385; /* mask-patch.png's origin inside the masked portrait's 2112x1104 space (verified exact by template match) */
         var EYE_L = { x: 610, y: 224 }, EYE_R = { x: 700, y: 224 }, LENS_R = 35; /* final frame's pupils + lens radius, frame px — pupils re-measured on the final frame at (610, 224) and (700, 224), chin at y≈370 */
+        /* There is NO scroll gate on the hover — no scroll
+           progress, frame-index or progress threshold anywhere
+           decides whether the mask may appear. The only gate is
+           whether the frame on screen has a measured pupil
+           anchor in the table below. Anchors come from chained
+           eye-template tracking (each frame's eye patches matched
+           against the next frame's, pinned to the verified
+           final-frame anchor at (655, 224) with inter-pupil
+           90 px), extended backwards until the pupils themselves
+           disappear: the eyes stay closed or cast down under the
+           brow through frame 26, and frame 27 is the first frame
+           where both pupils are actually visible (verified on
+           full-resolution crops — the tracker follows the eyelids
+           below that, which is not a pupil sighting, so those
+           frames get no anchor). Frames 1-26 therefore have no
+           anchor and hovering them shows nothing, however long
+           the pointer rests there; every frame from 27 to 71 has
+           one, so the mask appears wherever the face is visible
+           and front-facing enough for its pupils to show.
+           Anchors are keyed by frame index (idx = frame - 1);
+           the final frame's anchor is the identity. */
+        var FRAME_ANCHORS = {
+          26: { x: 661, y: 219.5, s: 90 / 90 },
+          27: { x: 662, y: 212.5, s: 92 / 90 },
+          28: { x: 662.5, y: 206.5, s: 93 / 90 },
+          29: { x: 662.5, y: 195, s: 95 / 90 },
+          30: { x: 661.5, y: 184, s: 97 / 90 },
+          31: { x: 661.2, y: 175.5, s: 99.5 / 90 },
+          32: { x: 662, y: 169.5, s: 102 / 90 },
+          33: { x: 664, y: 165.5, s: 103 / 90 },
+          34: { x: 666, y: 164.2, s: 104 / 90 },
+          35: { x: 667.5, y: 163.5, s: 105 / 90 },
+          36: { x: 669.5, y: 162.5, s: 107 / 90 },
+          37: { x: 670, y: 160, s: 109 / 90 },
+          38: { x: 670.5, y: 155.2, s: 111 / 90 },
+          39: { x: 671.5, y: 147.8, s: 113 / 90 },
+          40: { x: 672.2, y: 140.8, s: 114.5 / 90 },
+          41: { x: 672, y: 136, s: 116 / 90 },
+          42: { x: 670.5, y: 134, s: 117 / 90 },
+          43: { x: 669, y: 134.5, s: 117 / 90 },
+          44: { x: 668.5, y: 135, s: 117 / 90 },
+          45: { x: 669.2, y: 135.8, s: 116.5 / 90 },
+          46: { x: 670.2, y: 137.5, s: 117.5 / 90 },
+          47: { x: 671.3, y: 144.2, s: 117.3 / 90 },
+          48: { x: 671.2, y: 153.5, s: 117.2 / 90 },
+          49: { x: 668.9, y: 163.7, s: 117.5 / 90 },
+          50: { x: 666.4, y: 172.9, s: 117.2 / 90 },
+          51: { x: 664.6, y: 180.5, s: 116.7 / 90 },
+          52: { x: 664.2, y: 186.0, s: 116.1 / 90 },
+          53: { x: 664.2, y: 195.9, s: 115.5 / 90 },
+          54: { x: 664.5, y: 206.0, s: 114.3 / 90 },
+          55: { x: 664.8, y: 212.6, s: 113.3 / 90 },
+          56: { x: 666.0, y: 221.9, s: 112.0 / 90 },
+          57: { x: 667.1, y: 231.0, s: 110.7 / 90 },
+          58: { x: 667.4, y: 237.5, s: 109.1 / 90 },
+          59: { x: 666.1, y: 240.8, s: 107.4 / 90 },
+          60: { x: 664.3, y: 241.1, s: 105.9 / 90 },
+          61: { x: 662.9, y: 239.9, s: 104.5 / 90 },
+          62: { x: 661.8, y: 236.8, s: 102.9 / 90 },
+          63: { x: 660, y: 232.5, s: 100 / 90 },
+          64: { x: 660.5, y: 230, s: 99 / 90 },
+          65: { x: 661.5, y: 227.5, s: 97 / 90 },
+          66: { x: 661.5, y: 226, s: 95 / 90 },
+          67: { x: 660, y: 225, s: 94 / 90 },
+          68: { x: 658.5, y: 224, s: 93 / 90 },
+          69: { x: 656.5, y: 224, s: 91 / 90 },
+          70: { x: 655, y: 224, s: 1 }
+        };
+        function frameIdx(p) {
+          return Math.min(FRAME_COUNT - 1, Math.max(0, Math.round(p * (FRAME_COUNT - 1))));
+        }
+        function frameAnchor(idx) {
+          /* Null when this frame has no measured pupil anchor —
+             that absence is the hover's only gate. */
+          return FRAME_ANCHORS[idx] || null;
+        }
         /* Hover state for the mask + glasses: eased toward 1 while
-           the pointer is over the face on the settled final frame,
-           back toward 0 the moment the hover ends or the visitor
-           scrolls away. Nothing about the scroll itself ever raises
-           it — the ending stays a clear straight face. */
+           the pointer is over the face on a frame that has a pupil
+           anchor, back toward 0 the moment the hover ends or the
+           visitor scrolls to a frame without one. Nothing about
+           the scroll itself ever raises it — left alone, every
+           frame stays a clear straight face. */
         var hoverAlpha = 0, hoverTarget = 0, touchOn = false;
         function pointerOverFace() {
           if (mouse.x < 0 || mouse.y < 0) return false;
@@ -1316,17 +1397,33 @@ body{margin:0}
           var by = ch / 2 + (mouse.y - ch / 2) / zoom;
           var g = frameGeom(img);
           var ix = (bx - g.x) / g.scale, iy = (by - g.y) / g.scale;
-          /* The face in the final frame (1280x672 space): hairline
-             to chin, ear to ear, with a little breathing room. */
-          return ix > 520 && ix < 785 && iy > 80 && iy < 395;
+          /* The face (1280x672 space): hairline to chin, ear to
+             ear, with a little breathing room — centred on the
+             current frame's pupil midpoint, so the box tracks the
+             head through the whole pupil-visible stretch. On the final
+             frame this is exactly x 520–785, y 80–395. */
+          var a = frameAnchor(frameIdx(shownP));
+          if (!a) return false;
+          return ix > a.x - 135 * a.s && ix < a.x + 130 * a.s &&
+                 iy > a.y - 144 * a.s && iy < a.y + 171 * a.s;
         }
-        function drawAccessory(alpha, refImg) {
+        function drawAccessory(alpha, refImg, idx) {
           if (!maskImg.naturalWidth || !refImg || !refImg.naturalWidth) return;
           var g = frameGeom(refImg);
           ctx.save();
           ctx.globalAlpha = alpha;
           ctx.translate(g.x, g.y);
           ctx.scale(g.scale, g.scale);
+          /* Re-anchor the fit (measured on the final frame) onto
+             the frame actually on screen: shift to its pupil
+             midpoint and scale by its inter-pupil ratio, so the
+             mask and glasses stay fitted across the whole settled
+             end stretch. Identity on the final frame. */
+          var a = frameAnchor(idx);
+          if (!a) { ctx.restore(); ctx.globalAlpha = 1; return; }
+          ctx.translate(a.x, a.y);
+          ctx.scale(a.s, a.s);
+          ctx.translate(-655, -224);
           /* Mask fabric only — the patch is transparent outside the
              cloth's own outline, so nothing else can ghost through. */
           ctx.save();
@@ -1371,9 +1468,11 @@ body{margin:0}
           ctx.fillStyle = "#000";
           ctx.fillRect(0, 0, cw, ch);
           drawFrame(images[idx]);
-          /* The fitted overlay only ever lands on the final frame —
-             the one its alignment was measured against. */
-          if (hoverAlpha > 0.003 && idx === FRAME_COUNT - 1) drawAccessory(hoverAlpha, images[idx]);
+          /* The fitted overlay lands on any frame that has a
+             measured pupil anchor — each such frame is re-anchored
+             to its own measured pupil positions, so the fit stays
+             exact wherever the face is on screen. */
+          if (hoverAlpha > 0.003 && frameAnchor(idx)) drawAccessory(hoverAlpha, images[idx], idx);
         }
 
         function sizeCanvases() {
@@ -1396,7 +1495,7 @@ body{margin:0}
 
         /* ===== 4. Pointer tracking for the hover hit-test. There is
                   deliberately NO brush reveal and NO illustration
-                  overlay: hovering the face at the end of the scroll
+                  overlay: hovering the face on a pupil-visible frame
                   shows only the fitted mask + glasses drawn by
                   drawAccessory, and on hover-out the bare final frame
                   is redrawn, so nothing can linger on the face. ===== */
@@ -1415,18 +1514,21 @@ body{margin:0}
           var dpr = Math.min(window.devicePixelRatio || 1, 2);
           mouse.x = e.clientX * dpr;
           mouse.y = e.clientY * dpr;
-          if (shownP > 0.97 && pointerOverFace()) touchOn = !touchOn;
+          if (pointerOverFace()) touchOn = !touchOn;
         });
 
         /* ===== Main loop ===== */
         function loop() {
           shownP += (targetP - shownP) * 0.14;
           if (Math.abs(targetP - shownP) < 0.0004) shownP = targetP;
-          /* Mask + glasses are hover-only, and only once the scroll
-             has settled on the final clear-face frame. Scrolling
-             away clears any touch toggle as well. */
-          if (shownP <= 0.97) touchOn = false;
-          hoverTarget = (shownP > 0.97 && (touchOn || pointerOverFace())) ? 1 : 0;
+          /* Mask + glasses are hover-only. The sole gate is the
+             frame on screen having a measured pupil anchor (see
+             the anchor table above): scrolling to a frame without
+             one clears any touch toggle, and no scroll position
+             by itself can raise or block the hover. */
+          var curAnchor = frameAnchor(frameIdx(shownP));
+          if (!curAnchor) touchOn = false;
+          hoverTarget = (curAnchor && (touchOn || pointerOverFace())) ? 1 : 0;
           hoverAlpha += (hoverTarget - hoverAlpha) * 0.12;
           if (Math.abs(hoverTarget - hoverAlpha) < 0.002) hoverAlpha = hoverTarget;
           renderFrame(shownP);
@@ -1612,24 +1714,102 @@ body{margin:0}
         }
         skipBtn.addEventListener("click", function () { finishEntrance(true); });
         window.addEventListener("keydown", function (e) {
+          if (!p2Started) return;
           if (!finished && (e.key === "Escape" || e.key === "Tab")) { finishEntrance(true); return; }
           if (finished && e.key === "ArrowRight") { spinTarget += STEP; flickVel = 0; }
           if (finished && e.key === "ArrowLeft") { spinTarget -= STEP; flickVel = 0; }
         });
         /* Blank-out watchdog: the entrance is RAF-driven; if frames stall (hidden tab,
-           throttled iframe, jank), finish on wall-clock time instead of leaving a blank page. */
+           throttled iframe, jank), finish on wall-clock time instead of leaving a blank page.
+           The entrance clock starts only the first time this phase scrolls into view —
+           nothing about the deal or the lift may run on page load. */
         var t0 = performance.now(), prev = t0;
-        window.setTimeout(function () { if (!finished) finishEntrance(false); }, DEAL_MS + LIFT_MS + 2500);
+        var p2Started = false;
+        function startP2() {
+          if (p2Started) return;
+          p2Started = true;
+          t0 = performance.now(); prev = t0;
+          window.setTimeout(function () { if (!finished) finishEntrance(false); }, DEAL_MS + LIFT_MS + 2500);
+          if (reduced) finishEntrance(true); /* both motion values jump to 1, nothing drifts */
+        }
         document.addEventListener("visibilitychange", function () {
-          if (!document.hidden && !finished && performance.now() - t0 > DEAL_MS + LIFT_MS) finishEntrance(false);
+          if (!document.hidden && p2Started && !finished && performance.now() - t0 > DEAL_MS + LIFT_MS) finishEntrance(false);
         });
-        if (reduced) finishEntrance(true); /* both motion values jump to 1, nothing drifts */
+        if ("IntersectionObserver" in window) {
+          var p2IO = new IntersectionObserver(function (es) {
+            es.forEach(function (en) { if (en.isIntersecting) { startP2(); p2IO.disconnect(); } });
+          }, { threshold: 0.2 });
+          p2IO.observe(document.getElementById("ph2"));
+        } else startP2();
 
         /* ============ Drag / wheel / swipe: target angle + exponential follow + flick decay ============ */
         var dragging = false, dragMoved = 0, lastX = 0, lastT = 0, lastMoveT = 0, ptrVel = 0;
+        /* Pointer resting over the wheel: the continuous drift
+           pauses (see frameLoop) so a card sits still long enough
+           to be aimed at and clicked; it resumes when the pointer
+           leaves. Touch has no rest state — a held touch is the
+           `dragging` state above, which pauses the drift the
+           same way. */
+        var pointerOverWheel = false;
+        frame.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") pointerOverWheel = true; });
+        frame.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") pointerOverWheel = true; });
+        frame.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") pointerOverWheel = false; });
+        var downX = 0, downY = 0, downT = 0, downCard = null, dragDist = 0, suppressClickUntil = 0, navDoneAt = 0;
+        /* Chromium's hit testing disagrees with its own paint inside
+           a preserve-3d scene: regions of a card — its "Live ↗"
+           label among them — are painted yet never receive pointer
+           events (elementFromPoint returns the stage there), so
+           e.target cannot be trusted to name the card under the
+           pointer. The card is therefore identified geometrically:
+           each visible card's on-screen quad is rebuilt from the
+           very computed transforms that paint it (the .persp
+           perspective, the stage transform, the card transform),
+           and the frontmost quad containing the point wins. Where
+           hit testing does work it agrees with this pick; where it
+           doesn't, this is the only way a click on the label, the
+           poster or the video can find its card at all. */
+        function pickCardAt(clientX, clientY) {
+          var fr = frame.getBoundingClientRect();
+          var px = clientX - fr.left, py = clientY - fr.top;
+          var W = frame.clientWidth, H = frame.clientHeight;
+          if (px < 0 || py < 0 || px > W || py > H) return null;
+          var perspM = new DOMMatrix("translate(" + (W / 2) + "px," + (H * 0.42) + "px) perspective(1400px) translate(" + (-W / 2) + "px," + (-H * 0.42) + "px)");
+          var stageM = new DOMMatrix("translate(" + (W / 2) + "px," + (H / 2) + "px)")
+            .multiply(new DOMMatrix(getComputedStyle(stage).transform))
+            .multiply(new DOMMatrix("translate(" + (-W / 2) + "px," + (-H / 2) + "px)"));
+          var base = perspM.multiply(stageM);
+          var bestCard = null, bestZ = -Infinity;
+          for (var j = 0; j < cards.length; j++) {
+            var el = cards[j].el;
+            if (el.style.visibility === "hidden") continue;
+            var cs = getComputedStyle(el).transform;
+            if (!cs || cs === "none") continue;
+            var m = base
+              .multiply(new DOMMatrix("translate(" + (W / 2) + "px," + (H / 2) + "px)"))
+              .multiply(new DOMMatrix(cs))
+              .multiply(new DOMMatrix("translate(-86px,-153px)"));
+            var corners = [[0, 0], [172, 0], [172, 306], [0, 306]], quad = [], ok = true;
+            for (var k = 0; k < 4; k++) {
+              var pt = m.transformPoint(new DOMPoint(corners[k][0], corners[k][1]));
+              quad.push([pt.x, pt.y]);
+            }
+            var sign = 0;
+            for (var e2 = 0; e2 < 4; e2++) {
+              var a = quad[e2], b = quad[(e2 + 1) % 4];
+              var cross = (b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px - a[0]);
+              if (cross !== 0) { if (sign === 0) sign = Math.sign(cross); else if (Math.sign(cross) !== sign) { ok = false; break; } }
+            }
+            if (!ok) continue;
+            var z = m.m31 * px + m.m32 * py + m.m34; /* depth of the card's plane at the point; frontmost wins */
+            if (z > bestZ) { bestZ = z; bestCard = el; }
+          }
+          return bestCard;
+        }
         frame.addEventListener("pointerdown", function (e) {
           dragging = true; dragMoved = 0; lastX = e.clientX; lastT = performance.now(); lastMoveT = lastT; ptrVel = 0; flickVel = 0;
-          frame.setPointerCapture(e.pointerId);
+          downX = e.clientX; downY = e.clientY; downT = lastT; dragDist = 0;
+          downCard = pickCardAt(e.clientX, e.clientY) || ((e.target && e.target.closest) ? e.target.closest(".card") : null);
+          try { frame.setPointerCapture(e.pointerId); } catch (err) {}
         });
         frame.addEventListener("pointermove", function (e) {
           if (!dragging) return;
@@ -1640,25 +1820,60 @@ body{margin:0}
           spinTarget += dAng;
           ptrVel = dAng / dtm;
           dragMoved += Math.abs(dx);
+          dragDist = Math.max(dragDist, Math.hypot(e.clientX - downX, e.clientY - downY));
           lastX = e.clientX; lastT = now; lastMoveT = now;
         });
-        function endDrag() {
+        function endDrag(e) {
           if (!dragging) return;
           dragging = false;
           if (performance.now() - lastMoveT <= 80 && dragMoved > 4) flickVel = clamp(ptrVel, -260, 260);
+          /* A genuine click/tap ANYWHERE on a card — its title, its
+             "Live ↗" / "GitHub ↗" label, its poster or its video —
+             navigates to the card's URL (its live site, or its
+             GitHub repo when it has no live site); a drag that spun
+             the wheel must not. The only guard is displacement:
+             measured from the press point, not accumulated move
+             jitter, and with no time limit — a slow, careful press
+             that doesn't move is still a click (a duration cap here
+             silently killed exactly those clicks, and their native
+             click was suppressed too, so nothing happened at all).
+             Navigation runs here on pointerup because the frame
+             holds pointer capture while dragging, which retargets
+             the native click away from the card anchor — the native
+             click that follows is then suppressed below so the
+             destination opens exactly once. A pointercancel (e.g.
+             the browser taking the gesture over for page scroll)
+             never navigates. */
+          if (e && e.type === "pointerup" && downCard) {
+            var upDist = Math.max(dragDist, Math.hypot((e.clientX || downX) - downX, (e.clientY || downY) - downY));
+            suppressClickUntil = performance.now() + 700;
+            if (upDist <= 10 && downCard.href) {
+              navDoneAt = performance.now();
+              window.open(downCard.href, "_blank", "noopener,noreferrer");
+            }
+          }
+          downCard = null;
         }
         frame.addEventListener("pointerup", endDrag);
         frame.addEventListener("pointercancel", endDrag);
-        frame.addEventListener("click", function (e) { /* a drag must not trigger a card's link click */
-          if (dragMoved > 6) { e.preventDefault(); e.stopPropagation(); dragMoved = 0; }
+        frame.addEventListener("click", function (e) { /* block the native click after a drag or after a tap already navigated on pointerup; keyboard and programmatic clicks on a card keep native navigation */
+          if (performance.now() < suppressClickUntil) { e.preventDefault(); e.stopPropagation(); suppressClickUntil = 0; dragMoved = 0; return; }
+          /* Fallback: a genuine click that lands on a card but never
+             went through the pointerup path above (the press began
+             outside the frame's pointer flow, or capture was lost)
+             still navigates — the whole card is the link, not just
+             its title. Drags never reach here: their pointerup set
+             the suppression window above. Keyboard clicks
+             (detail 0) keep native anchor navigation. */
+          if (e.detail > 0 && performance.now() - navDoneAt > 700) {
+            var clickCard = pickCardAt(e.clientX, e.clientY) || (e.target && e.target.closest ? e.target.closest(".card") : null);
+            if (clickCard && clickCard.href) {
+              e.preventDefault(); e.stopPropagation();
+              navDoneAt = performance.now();
+              window.open(clickCard.href, "_blank", "noopener,noreferrer");
+            }
+          }
         }, true);
-        frame.addEventListener("wheel", function (e) {
-          if (!finished) return;
-          e.preventDefault();
-          spinTarget += (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * 0.045;
-          flickVel = 0;
-        }, { passive: false });
-
         /* ============ Headline choice hover preview ============ */
         var choices = below.querySelectorAll("[data-preview]");
         function showPreview(el) {
@@ -1681,7 +1896,7 @@ body{margin:0}
 
         function frameLoop(now) {
           var dt = Math.min(0.05, (now - prev) / 1000); prev = now;
-          var elapsed = now - t0;
+          var elapsed = p2Started ? now - t0 : 0;
 
           if (!skipped) {
             if (deal < 1) {
@@ -1697,7 +1912,7 @@ body{margin:0}
             }
           }
 
-          var drift = reduced ? 0 : 7 * lift * dt; /* 7 deg/sec, scaled by lift so it ramps in */
+          var drift = (reduced || pointerOverWheel || dragging) ? 0 : 7 * lift * dt; /* 7 deg/sec, scaled by lift so it ramps in; paused while the pointer rests on the wheel or a press/drag is held, so a card holds still to be clicked */
           spinTarget += drift;
           if (!dragging && Math.abs(flickVel) > 0.01) {
             spinTarget += flickVel * dt;
@@ -1857,7 +2072,8 @@ body{margin:0}
       var stageTag = document.getElementById("p3-stageTag");
       var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      var startT = performance.now();
+      var startT = null;
+      var p3Started = false;
       var hoverDay = null;
       var skyAngle = 0, skyTarget = 0, skyDrag = null;
       /* city hover state: the tower under the pointer, the callout hover
@@ -2111,7 +2327,7 @@ body{margin:0}
 
       var lastShown = -1, tagCity = false;
       function frame(now) {
-        var t = reduced ? 1e9 : now - startT;
+        var t = !p3Started ? 0 : (reduced ? 1e9 : now - startT);
         ctx.fillStyle = CARD_BG; ctx.fillRect(0, 0, W, H);
         drawScene(t, now);
         if (t >= MORPH_AT) {
@@ -2140,6 +2356,9 @@ body{margin:0}
       }
 
       function restart() {
+        p3Started = true;
+        var ph3ElR = document.getElementById("ph3");
+        if (ph3ElR) ph3ElR.classList.add("inview");
         startT = performance.now();
         lastShown = -1;
         skyDrag = null;
@@ -2174,7 +2393,7 @@ body{margin:0}
           cityHover = null; callHover = false; tip.style.opacity = "0";
           return;
         }
-        if (reduced || performance.now() - startT >= MORPH_AT) {
+        if (p3Started && (reduced || performance.now() - startT >= MORPH_AT)) {
           /* city view: the callout sits on top, then tower picking —
              front-most tower first (cityHit is in draw order) */
           hoverDay = null;
@@ -2227,10 +2446,27 @@ body{margin:0}
         cityHover = null; callHover = false; cv.style.cursor = "";
       });
       cv.addEventListener("pointerdown", function (ev) {
-        if (performance.now() - startT >= MORPH_AT || reduced) skyDrag = { x: ev.clientX, a: skyTarget };
+        if (p3Started && (performance.now() - startT >= MORPH_AT || reduced)) skyDrag = { x: ev.clientX, a: skyTarget };
       });
       window.addEventListener("pointerup", function () { skyDrag = null; });
       window.addEventListener("resize", resize);
+
+      /* The full sequence — flat squares, rising towers, the city —
+         starts only the first time this phase scrolls into view, so a
+         visitor arriving here sees the whole morph from the beginning. */
+      var ph3El = document.getElementById("ph3");
+      function startP3() {
+        if (p3Started) return;
+        p3Started = true;
+        startT = performance.now();
+        if (ph3El) ph3El.classList.add("inview");
+      }
+      if ("IntersectionObserver" in window && ph3El) {
+        var p3IO = new IntersectionObserver(function (es) {
+          es.forEach(function (en) { if (en.isIntersecting) { startP3(); p3IO.disconnect(); } });
+        }, { threshold: 0.2 });
+        p3IO.observe(ph3El);
+      } else startP3();
 
       resize();
       requestAnimationFrame(frame);
@@ -2509,8 +2745,25 @@ body{margin:0}
   }
 
   /* ---------- main loop ---------- */
+  /* The entrance and the wording cycle start only the first time this
+     phase scrolls into view — on page load the pendulum hangs still. */
+  var p4Started = false;
+  var ph4El = document.getElementById("ph4");
+  function startP4(){
+    if (p4Started) return;
+    p4Started = true;
+    if (ph4El) ph4El.classList.add("inview");
+  }
+  if ("IntersectionObserver" in window && ph4El){
+    var p4IO = new IntersectionObserver(function(es){
+      es.forEach(function(en){ if (en.isIntersecting){ startP4(); p4IO.disconnect(); } });
+    }, { threshold: 0.2 });
+    p4IO.observe(hero);
+  } else startP4();
+
   var last = performance.now();
   function frame(now){
+    if (!p4Started){ last = now; render(); requestAnimationFrame(frame); return; }
     var dt = Math.min(0.033, (now - last) / 1000); last = now;
     if (!state.dragging && !state.paused && dt > 0){
       /* weighty, natural motion: gravity + light damping, plus a gentle
