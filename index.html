@@ -63,6 +63,8 @@ body.locked { overflow: hidden; }
         position: absolute; inset: 0; width: 100%; height: 100%;
         transform-origin: center;
       }
+#ph1 #p1-reveal { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+@media (max-width: 767px) { #ph1 #p1-reveal { display: none; } }
 #ph1 .bg-word {
         position: absolute; inset: 0; z-index: 1;
         display: flex; align-items: center; justify-content: center;
@@ -934,8 +936,8 @@ body{margin:0}
     
 
     <div id="p1-top">
-      <!-- Hero — 400vh scroll, sticky stage.
-           The scroll sequence is the full 71-frame shot
+      <!-- Hero: 400vh scroll, sticky stage.
+           The scroll sequence is the full 71-frame Flow shot
            (assets/p1/frames/scroll-001.webp … scroll-071.webp): one
            continuous take, the same face throughout, opening top-down
            and bowed with the red rectangle baked into the frames
@@ -947,17 +949,18 @@ body{margin:0}
            spilling past it. The final frame is a clear straight
            face — no mask, no glasses. The black spider-web mask and
            round clear-lensed glasses appear only while the visitor
-           hovers over the face on any frame whose pupils are
-           visible, fitted to
+           hovers over the face at the end of the scroll, fitted to
            his eyes, nose and chin at the same scale as the model,
            and fade away when the hover ends. The hover overlay is
            only the mask fabric and the glasses rims — no portrait,
-           no second face showing through, and no illustration:
-           there is no fedora, no opaque goggles, no trench-coat
-           collar and no watermark anywhere in the hover. -->
+           no second face showing through. Everything else —
+           layout, timing, the red circle and the brush reveal
+           of the Spider-Noir illustration on the final frame — is the
+           original, untouched. -->
       <section id="p1-track" aria-label="Spider Noir hero with face swap">
         <div class="sticky" id="p1-sticky">
           <canvas id="p1-seq"></canvas>
+          <canvas id="p1-reveal" aria-hidden="true"></canvas>
 
           <div class="bg-word" aria-hidden="true"><h1>DEVELOPER</h1></div>
 
@@ -973,7 +976,7 @@ body{margin:0}
               </div>
               <div class="col-mid" aria-hidden="true"></div>
               <div class="col-right">
-                <a href="#p1-ph2" class="viewwork hero-cta">
+                <a href="#ph2" class="viewwork hero-cta">
                   <span class="vw-label"><span class="txt">View Work</span><span class="arr" aria-hidden="true">&#8599;</span></span>
                   <span class="vw-line" aria-hidden="true"></span>
                 </a>
@@ -1189,36 +1192,41 @@ body{margin:0}
 
 </section>
 <script>
-
       (function () {
         "use strict";
         var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-        /* The full 71-frame sequence: one continuous shot, the
+        /* The full 71-frame Flow sequence: one continuous shot, the
            same face in every frame. Scroll progress 0–100% maps
            across all 71 frames in order and each frame is drawn
-           discretely — no crossfading between stills. The red
+           discretely, exactly like the original's 240-frame
+           sequence — no crossfading between stills. The red
            rectangle is baked into the frames themselves. */
         var FRAME_COUNT = 71;
         var FRAMES = [];
         for (var f = 1; f <= FRAME_COUNT; f++) {
           FRAMES.push("assets/p1/frames/scroll-" + ("00" + f).slice(-3) + ".webp");
         }
-        var TOTAL_ASSETS = FRAME_COUNT + 1; /* frames + mask patch */
+        var TOTAL_ASSETS = FRAME_COUNT + 2; /* frames + reveal illustration + mask patch */
 
         var track = document.getElementById("p1-track");
         var sticky = document.getElementById("p1-sticky");
         var canvas = document.getElementById("p1-seq");
         var ctx = canvas.getContext("2d", { alpha: false });
+        var revealCanvas = document.getElementById("p1-reveal");
+        var rctx = revealCanvas.getContext("2d", { alpha: true });
+        var mask = document.createElement("canvas");
+        var mctx = mask.getContext("2d", { alpha: true });
         var preloader = document.getElementById("p1-preloader");
         var loadPct = document.getElementById("p1-loadPct");
 
         var images = new Array(FRAME_COUNT);
+        var overlayImg = new Image();
         var maskImg = new Image();
         var loadedCount = 0;
         var isLoaded = false;
 
-        /* ===== 1. Preload frames + mask patch ===== */
+        /* ===== 1. Preload frames + reveal illustration + mask patch ===== */
         function onOneLoaded() {
           loadedCount++;
           loadPct.textContent = Math.floor((loadedCount / TOTAL_ASSETS) * 100) + "%";
@@ -1227,6 +1235,9 @@ body{margin:0}
             startExperience();
           }
         }
+        overlayImg.onload = onOneLoaded;
+        overlayImg.onerror = onOneLoaded;
+        overlayImg.src = "assets/p1/hero.png";
         maskImg.onload = onOneLoaded;
         maskImg.onerror = onOneLoaded;
         maskImg.src = "assets/p1/mask-patch.png";
@@ -1244,8 +1255,9 @@ body{margin:0}
 
         /* ===== 2. Canvas rendering. The frame for the current
                   scroll position is drawn discretely — frame index =
-                  progress × 70, rounded — so the sequence scrubs
-                  with no crossfade ghosting and no stepped jumps. The model is scaled
+                  progress × 70, rounded — so the sequence scrubs like
+                  the original's 240 frames, with no crossfade
+                  ghosting and no stepped jumps. The model is scaled
                   DOWN to the red circle: the scale is capped so the
                   hairline of the final frame (292 frame px above the
                   image centre) lands at 90% of the circle's radius,
@@ -1253,9 +1265,9 @@ body{margin:0}
                   at every viewport size instead of spilling past it.
                   On screens where fitting the width is already
                   smaller, that fit is kept. One geometry helper feeds
-                  the frame, the hover overlay and the hover hit-test,
-                  so they all share the model's exact scale and
-                  position. ===== */
+                  the frame, the hover overlay, the brush reveal and
+                  the hover hit-test, so they all share the model's
+                  exact scale and position. ===== */
         var FRAME_W = 1280, FRAME_H = 672, HAIR_TOP = 44;
         function circleRadiusPx() {
           var css = window.innerWidth >= 1024 ? 650 : window.innerWidth >= 768 ? 500 : 320;
@@ -1303,89 +1315,12 @@ body{margin:0}
                   scroll, and fades back out when the hover ends. ===== */
         var ACC_S = 0.568, ACC_X = 47, ACC_Y = 10; /* mask px -> frame px (1280x672 space), re-fitted to the final frame: pupil midpoint, inter-pupil distance and chin re-measured on both portraits and cross-checked until all three agreed */
         var PATCH_X = 920, PATCH_Y = 385; /* mask-patch.png's origin inside the masked portrait's 2112x1104 space (verified exact by template match) */
-        var EYE_L = { x: 610, y: 224 }, EYE_R = { x: 700, y: 224 }, LENS_R = 35; /* final frame's pupils + lens radius, frame px — pupils re-measured on the final frame at (610, 224) and (700, 224), chin at y≈370 */
-        /* There is NO scroll gate on the hover — no scroll
-           progress, frame-index or progress threshold anywhere
-           decides whether the mask may appear. The only gate is
-           whether the frame on screen has a measured pupil
-           anchor in the table below. Anchors come from chained
-           eye-template tracking (each frame's eye patches matched
-           against the next frame's, pinned to the verified
-           final-frame anchor at (655, 224) with inter-pupil
-           90 px), extended backwards until the pupils themselves
-           disappear: the eyes stay closed or cast down under the
-           brow through frame 26, and frame 27 is the first frame
-           where both pupils are actually visible (verified on
-           full-resolution crops — the tracker follows the eyelids
-           below that, which is not a pupil sighting, so those
-           frames get no anchor). Frames 1-26 therefore have no
-           anchor and hovering them shows nothing, however long
-           the pointer rests there; every frame from 27 to 71 has
-           one, so the mask appears wherever the face is visible
-           and front-facing enough for its pupils to show.
-           Anchors are keyed by frame index (idx = frame - 1);
-           the final frame's anchor is the identity. */
-        var FRAME_ANCHORS = {
-          26: { x: 661, y: 219.5, s: 90 / 90 },
-          27: { x: 662, y: 212.5, s: 92 / 90 },
-          28: { x: 662.5, y: 206.5, s: 93 / 90 },
-          29: { x: 662.5, y: 195, s: 95 / 90 },
-          30: { x: 661.5, y: 184, s: 97 / 90 },
-          31: { x: 661.2, y: 175.5, s: 99.5 / 90 },
-          32: { x: 662, y: 169.5, s: 102 / 90 },
-          33: { x: 664, y: 165.5, s: 103 / 90 },
-          34: { x: 666, y: 164.2, s: 104 / 90 },
-          35: { x: 667.5, y: 163.5, s: 105 / 90 },
-          36: { x: 669.5, y: 162.5, s: 107 / 90 },
-          37: { x: 670, y: 160, s: 109 / 90 },
-          38: { x: 670.5, y: 155.2, s: 111 / 90 },
-          39: { x: 671.5, y: 147.8, s: 113 / 90 },
-          40: { x: 672.2, y: 140.8, s: 114.5 / 90 },
-          41: { x: 672, y: 136, s: 116 / 90 },
-          42: { x: 670.5, y: 134, s: 117 / 90 },
-          43: { x: 669, y: 134.5, s: 117 / 90 },
-          44: { x: 668.5, y: 135, s: 117 / 90 },
-          45: { x: 669.2, y: 135.8, s: 116.5 / 90 },
-          46: { x: 670.2, y: 137.5, s: 117.5 / 90 },
-          47: { x: 671.3, y: 144.2, s: 117.3 / 90 },
-          48: { x: 671.2, y: 153.5, s: 117.2 / 90 },
-          49: { x: 668.9, y: 163.7, s: 117.5 / 90 },
-          50: { x: 666.4, y: 172.9, s: 117.2 / 90 },
-          51: { x: 664.6, y: 180.5, s: 116.7 / 90 },
-          52: { x: 664.2, y: 186.0, s: 116.1 / 90 },
-          53: { x: 664.2, y: 195.9, s: 115.5 / 90 },
-          54: { x: 664.5, y: 206.0, s: 114.3 / 90 },
-          55: { x: 664.8, y: 212.6, s: 113.3 / 90 },
-          56: { x: 666.0, y: 221.9, s: 112.0 / 90 },
-          57: { x: 667.1, y: 231.0, s: 110.7 / 90 },
-          58: { x: 667.4, y: 237.5, s: 109.1 / 90 },
-          59: { x: 666.1, y: 240.8, s: 107.4 / 90 },
-          60: { x: 664.3, y: 241.1, s: 105.9 / 90 },
-          61: { x: 662.9, y: 239.9, s: 104.5 / 90 },
-          62: { x: 661.8, y: 236.8, s: 102.9 / 90 },
-          63: { x: 660, y: 232.5, s: 100 / 90 },
-          64: { x: 660.5, y: 230, s: 99 / 90 },
-          65: { x: 661.5, y: 227.5, s: 97 / 90 },
-          66: { x: 661.5, y: 226, s: 95 / 90 },
-          67: { x: 660, y: 225, s: 94 / 90 },
-          68: { x: 658.5, y: 224, s: 93 / 90 },
-          69: { x: 656.5, y: 224, s: 91 / 90 },
-          70: { x: 655, y: 224, s: 1 }
-        };
-        function frameIdx(p) {
-          return Math.min(FRAME_COUNT - 1, Math.max(0, Math.round(p * (FRAME_COUNT - 1))));
-        }
-        function frameAnchor(idx) {
-          /* Null when this frame has no measured pupil anchor —
-             that absence is the hover's only gate. */
-          return FRAME_ANCHORS[idx] || null;
-        }
+        var EYE_L = { x: 609, y: 221 }, EYE_R = { x: 704, y: 221 }, LENS_R = 35; /* final frame's pupils + lens radius, frame px */
         /* Hover state for the mask + glasses: eased toward 1 while
-           the pointer is over the face on a frame that has a pupil
-           anchor, back toward 0 the moment the hover ends or the
-           visitor scrolls to a frame without one. Nothing about
-           the scroll itself ever raises it — left alone, every
-           frame stays a clear straight face. */
+           the pointer is over the face on the settled final frame,
+           back toward 0 the moment the hover ends or the visitor
+           scrolls away. Nothing about the scroll itself ever raises
+           it — the ending stays a clear straight face. */
         var hoverAlpha = 0, hoverTarget = 0, touchOn = false;
         function pointerOverFace() {
           if (mouse.x < 0 || mouse.y < 0) return false;
@@ -1397,33 +1332,17 @@ body{margin:0}
           var by = ch / 2 + (mouse.y - ch / 2) / zoom;
           var g = frameGeom(img);
           var ix = (bx - g.x) / g.scale, iy = (by - g.y) / g.scale;
-          /* The face (1280x672 space): hairline to chin, ear to
-             ear, with a little breathing room — centred on the
-             current frame's pupil midpoint, so the box tracks the
-             head through the whole pupil-visible stretch. On the final
-             frame this is exactly x 520–785, y 80–395. */
-          var a = frameAnchor(frameIdx(shownP));
-          if (!a) return false;
-          return ix > a.x - 135 * a.s && ix < a.x + 130 * a.s &&
-                 iy > a.y - 144 * a.s && iy < a.y + 171 * a.s;
+          /* The face in the final frame (1280x672 space): hairline
+             to chin, ear to ear, with a little breathing room. */
+          return ix > 520 && ix < 785 && iy > 80 && iy < 395;
         }
-        function drawAccessory(alpha, refImg, idx) {
+        function drawAccessory(alpha, refImg) {
           if (!maskImg.naturalWidth || !refImg || !refImg.naturalWidth) return;
           var g = frameGeom(refImg);
           ctx.save();
           ctx.globalAlpha = alpha;
           ctx.translate(g.x, g.y);
           ctx.scale(g.scale, g.scale);
-          /* Re-anchor the fit (measured on the final frame) onto
-             the frame actually on screen: shift to its pupil
-             midpoint and scale by its inter-pupil ratio, so the
-             mask and glasses stay fitted across the whole settled
-             end stretch. Identity on the final frame. */
-          var a = frameAnchor(idx);
-          if (!a) { ctx.restore(); ctx.globalAlpha = 1; return; }
-          ctx.translate(a.x, a.y);
-          ctx.scale(a.s, a.s);
-          ctx.translate(-655, -224);
           /* Mask fabric only — the patch is transparent outside the
              cloth's own outline, so nothing else can ghost through. */
           ctx.save();
@@ -1444,7 +1363,7 @@ body{margin:0}
           ctx.beginPath(); ctx.arc(EYE_R.x, EYE_R.y, LENS_R, 0, Math.PI * 2); ctx.stroke();
           ctx.beginPath();
           ctx.moveTo(EYE_L.x + LENS_R - 4, EYE_L.y - 6);
-          ctx.quadraticCurveTo(655, EYE_L.y - 20, EYE_R.x - LENS_R + 4, EYE_R.y - 6);
+          ctx.quadraticCurveTo(656.5, EYE_L.y - 20, EYE_R.x - LENS_R + 4, EYE_R.y - 6);
           ctx.stroke();
           ctx.beginPath();
           ctx.moveTo(EYE_L.x - LENS_R + 2, EYE_L.y - 3); ctx.lineTo(544, EYE_L.y + 2);
@@ -1468,11 +1387,9 @@ body{margin:0}
           ctx.fillStyle = "#000";
           ctx.fillRect(0, 0, cw, ch);
           drawFrame(images[idx]);
-          /* The fitted overlay lands on any frame that has a
-             measured pupil anchor — each such frame is re-anchored
-             to its own measured pupil positions, so the fit stays
-             exact wherever the face is on screen. */
-          if (hoverAlpha > 0.003 && frameAnchor(idx)) drawAccessory(hoverAlpha, images[idx], idx);
+          /* The fitted overlay only ever lands on the final frame —
+             the one its alignment was measured against. */
+          if (hoverAlpha > 0.003 && idx === FRAME_COUNT - 1) drawAccessory(hoverAlpha, images[idx]);
         }
 
         function sizeCanvases() {
@@ -1480,11 +1397,16 @@ body{margin:0}
           var w = Math.round(window.innerWidth * dpr);
           var h = Math.round(window.innerHeight * dpr);
           canvas.width = w; canvas.height = h;
+          revealCanvas.width = w; revealCanvas.height = h;
+          mask.width = w; mask.height = h;
+          mctx.globalCompositeOperation = "source-over";
+          mctx.fillStyle = "black";
+          mctx.fillRect(0, 0, w, h);
           lastIdx = -1; lastAlpha = -1;
           renderFrame(shownP);
         }
 
-        /* ===== 3. Scroll scrub (smoothed) ===== */
+        /* ===== 3. Scroll scrub (ScrollTrigger scrub: 1 → smoothed) ===== */
         var targetP = 0, shownP = 0;
         function readScroll() {
           var max = track.offsetHeight - window.innerHeight;
@@ -1493,13 +1415,17 @@ body{margin:0}
         }
         window.addEventListener("scroll", readScroll, { passive: true });
 
-        /* ===== 4. Pointer tracking for the hover hit-test. There is
-                  deliberately NO brush reveal and NO illustration
-                  overlay: hovering the face on a pupil-visible frame
-                  shows only the fitted mask + glasses drawn by
-                  drawAccessory, and on hover-out the bare final frame
-                  is redrawn, so nothing can linger on the face. ===== */
+        /* ===== 4. Cinematic brush reveal, final frames only (Hero.jsx):
+                  at the end of the scroll the cursor brush paints the
+                  Spider-Noir illustration — masked figure, fedora,
+                  mirrored sunglasses — into view over the portrait. ===== */
         var mouse = { x: -1000, y: -1000 };
+        var revealActive = false;
+        /* Spider-Noir illustration (3264x1836) registration: its lens
+           midpoint, and the px->frame-px scale from its lens-to-chin
+           span (441 -> 759.5) matched to the final frame's
+           pupil-to-chin span (221 -> 368). */
+        var ILL_MID = { x: 1619, y: 441 }, ILL_S = 0.462;
         sticky.addEventListener("pointermove", function (e) {
           var dpr = Math.min(window.devicePixelRatio || 1, 2);
           mouse.x = e.clientX * dpr;
@@ -1514,26 +1440,91 @@ body{margin:0}
           var dpr = Math.min(window.devicePixelRatio || 1, 2);
           mouse.x = e.clientX * dpr;
           mouse.y = e.clientY * dpr;
-          if (pointerOverFace()) touchOn = !touchOn;
+          if (shownP > 0.97 && pointerOverFace()) touchOn = !touchOn;
         });
+
+        function renderReveal() {
+          if (!overlayImg.complete || !overlayImg.naturalWidth) return;
+          var w = revealCanvas.width, h = revealCanvas.height;
+          if (!w || !h) return;
+
+          /* Only active during the final frames */
+          if (shownP < 0.96) {
+            if (revealActive) {
+              rctx.clearRect(0, 0, w, h);
+              mctx.globalCompositeOperation = "source-over";
+              mctx.fillStyle = "black";
+              mctx.fillRect(0, 0, w, h);
+              revealActive = false;
+            }
+            return;
+          }
+          revealActive = true;
+
+          /* Fade the mask trail over time */
+          mctx.globalCompositeOperation = "source-over";
+          mctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+          mctx.fillRect(0, 0, w, h);
+
+          /* Brush stroke erases the mask. The reveal canvas carries
+             the same CSS zoom as the sequence canvas, so convert the
+             pointer into canvas space the same way the hover
+             hit-test does — the brush then paints exactly under the
+             cursor, over the model it is registered to. */
+          if (mouse.x >= 0 && mouse.y >= 0) {
+            var zoom = 1 + shownP * 0.1;
+            var bx = w / 2 + (mouse.x - w / 2) / zoom;
+            var by = h / 2 + (mouse.y - h / 2) / zoom;
+            var radius = 250; /* brush size in canvas pixels, as in the original */
+            mctx.globalCompositeOperation = "destination-out";
+            var g = mctx.createRadialGradient(bx, by, 0, bx, by, radius);
+            g.addColorStop(0, "rgba(255, 255, 255, 1)");
+            g.addColorStop(0.4, "rgba(255, 255, 255, 0.8)");
+            g.addColorStop(1, "rgba(255, 255, 255, 0)");
+            mctx.fillStyle = g;
+            mctx.beginPath();
+            mctx.arc(bx, by, radius, 0, Math.PI * 2);
+            mctx.fill();
+          }
+
+          /* Draw the overlay illustration through the mask,
+             registered to the model underneath by the face itself:
+             drawn through the final frame's own geometry with the
+             illustration's lens midpoint and mask chin mapped
+             exactly onto the frame's pupil midpoint and chin, so
+             the revealed figure sits on the model pixel-for-pixel
+             at any viewport — no upward drift, nothing else moves. */
+          rctx.clearRect(0, 0, w, h);
+          var refImg = images[FRAME_COUNT - 1];
+          if (!refImg || !refImg.naturalWidth) return;
+          var fg = frameGeom(refImg);
+          var scale = fg.scale * ILL_S;
+          var imgX = fg.x + (656.5 - ILL_MID.x * ILL_S) * fg.scale;
+          var imgY = fg.y + (EYE_L.y - ILL_MID.y * ILL_S) * fg.scale;
+          rctx.globalCompositeOperation = "source-over";
+          rctx.drawImage(overlayImg, imgX, imgY, overlayImg.naturalWidth * scale, overlayImg.naturalHeight * scale);
+          rctx.globalCompositeOperation = "destination-out";
+          rctx.drawImage(mask, 0, 0);
+        }
 
         /* ===== Main loop ===== */
         function loop() {
           shownP += (targetP - shownP) * 0.14;
           if (Math.abs(targetP - shownP) < 0.0004) shownP = targetP;
-          /* Mask + glasses are hover-only. The sole gate is the
-             frame on screen having a measured pupil anchor (see
-             the anchor table above): scrolling to a frame without
-             one clears any touch toggle, and no scroll position
-             by itself can raise or block the hover. */
-          var curAnchor = frameAnchor(frameIdx(shownP));
-          if (!curAnchor) touchOn = false;
-          hoverTarget = (curAnchor && (touchOn || pointerOverFace())) ? 1 : 0;
+          /* Mask + glasses are hover-only, and only once the scroll
+             has settled on the final clear-face frame. Scrolling
+             away clears any touch toggle as well. */
+          if (shownP <= 0.97) touchOn = false;
+          hoverTarget = (shownP > 0.97 && (touchOn || pointerOverFace())) ? 1 : 0;
           hoverAlpha += (hoverTarget - hoverAlpha) * 0.12;
           if (Math.abs(hoverTarget - hoverAlpha) < 0.002) hoverAlpha = hoverTarget;
           renderFrame(shownP);
-          /* Subtle canvas zoom across the scroll. */
+          /* Subtle canvas zoom across the scroll, as in the original —
+             the reveal canvas zooms with it, so the registered
+             illustration and the brush stay locked to the model. */
           canvas.style.transform = "scale(" + (1 + shownP * 0.1) + ")";
+          revealCanvas.style.transform = canvas.style.transform;
+          renderReveal();
           requestAnimationFrame(loop);
         }
 
@@ -1562,8 +1553,7 @@ body{margin:0}
           resizeTimer = setTimeout(function () { sizeCanvases(); readScroll(); }, 150);
         });
       })();
-    
-</script>
+    </script>
 <script>
 
       (function () {
