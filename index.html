@@ -64,7 +64,7 @@ body.locked { overflow: hidden; }
         transform-origin: center;
       }
 #ph1 #p1-reveal { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
-@media (max-width: 767px) { #ph1 #p1-reveal { display: none; } }
+/* The reveal canvas stays visible below 767px: a tap on the face paints the brush (see sweepFace), so mobile gets the Spider-Man reveal too — not just mask + glasses. */
 #ph1 .bg-word {
         position: absolute; inset: 0; z-index: 1;
         display: flex; align-items: center; justify-content: center;
@@ -1440,8 +1440,51 @@ body{margin:0}
           var dpr = Math.min(window.devicePixelRatio || 1, 2);
           mouse.x = e.clientX * dpr;
           mouse.y = e.clientY * dpr;
-          if (shownP > 0.97 && pointerOverFace()) touchOn = !touchOn;
+          if (shownP > 0.97 && pointerOverFace()) {
+            touchOn = !touchOn;
+            /* Toggling on paints a sweep across the face, so one tap
+               reveals the Spider-Man instead of a single small disc. */
+            if (touchOn) sweepFace();
+          }
         });
+
+        /* One brush dab at canvas-space (bx, by): erases the mask
+           with the same 250px radial gradient as the original. */
+        function paintBrushAt(bx, by) {
+          var radius = 250; /* brush size in canvas pixels, as in the original */
+          mctx.globalCompositeOperation = "destination-out";
+          var g = mctx.createRadialGradient(bx, by, 0, bx, by, radius);
+          g.addColorStop(0, "rgba(255, 255, 255, 1)");
+          g.addColorStop(0.4, "rgba(255, 255, 255, 0.8)");
+          g.addColorStop(1, "rgba(255, 255, 255, 0)");
+          mctx.fillStyle = g;
+          mctx.beginPath();
+          mctx.arc(bx, by, radius, 0, Math.PI * 2);
+          mctx.fill();
+        }
+
+        /* A pass of brush dabs across the face (frame-space grid
+           inside the pointerOverFace bounds), so a single tap on
+           mobile reveals the illustration across the whole face
+           instead of one small disc at the tap point. */
+        function sweepFace() {
+          var refImg = images[FRAME_COUNT - 1];
+          if (!refImg || !refImg.naturalWidth) return;
+          var w = revealCanvas.width, h = revealCanvas.height;
+          if (!w || !h) return;
+          var g = frameGeom(refImg);
+          var xs = [555, 650, 745], ys = [150, 235, 320];
+          for (var j = 0; j < ys.length; j++) {
+            for (var i = 0; i < xs.length; i++) {
+              paintBrushAt(g.x + xs[i] * g.scale, g.y + ys[j] * g.scale);
+            }
+          }
+        }
+
+        /* Previous frame's face-hover state: the brush is seeded the
+           moment the pointer first lands on the face, so the reveal
+           starts immediately on hover instead of waiting for a sweep. */
+        var wasFaceHovered = false;
 
         function renderReveal() {
           if (!overlayImg.complete || !overlayImg.naturalWidth) return;
@@ -1457,35 +1500,44 @@ body{margin:0}
               mctx.fillRect(0, 0, w, h);
               revealActive = false;
             }
+            wasFaceHovered = false;
             return;
           }
           revealActive = true;
 
-          /* Fade the mask trail over time */
-          mctx.globalCompositeOperation = "source-over";
-          mctx.fillStyle = "rgba(0, 0, 0, 0.05)";
-          mctx.fillRect(0, 0, w, h);
+          /* The Spider-Man stays revealed for as long as the pointer
+             is over the face (or a touch toggle is on): the mask is
+             re-filled ONLY once the pointer has left the face, never
+             every frame while hovering — holding still no longer
+             erases the reveal in ~0.3s. After the pointer leaves,
+             the same 0.05/frame re-fill fades it back to clean. */
+          var faceHovered = touchOn || pointerOverFace();
+          if (!faceHovered) {
+            mctx.globalCompositeOperation = "source-over";
+            mctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+            mctx.fillRect(0, 0, w, h);
+          }
 
           /* Brush stroke erases the mask. The reveal canvas carries
              the same CSS zoom as the sequence canvas, so convert the
              pointer into canvas space the same way the hover
              hit-test does — the brush then paints exactly under the
-             cursor, over the model it is registered to. */
-          if (mouse.x >= 0 && mouse.y >= 0) {
+             cursor, over the model it is registered to. It only
+             paints while the pointer is over the face, so leaving
+             the face stops painting and lets the re-fill above fade
+             the reveal back to clean. */
+          if (mouse.x >= 0 && mouse.y >= 0 && pointerOverFace()) {
             var zoom = 1 + shownP * 0.1;
             var bx = w / 2 + (mouse.x - w / 2) / zoom;
             var by = h / 2 + (mouse.y - h / 2) / zoom;
-            var radius = 250; /* brush size in canvas pixels, as in the original */
-            mctx.globalCompositeOperation = "destination-out";
-            var g = mctx.createRadialGradient(bx, by, 0, bx, by, radius);
-            g.addColorStop(0, "rgba(255, 255, 255, 1)");
-            g.addColorStop(0.4, "rgba(255, 255, 255, 0.8)");
-            g.addColorStop(1, "rgba(255, 255, 255, 0)");
-            mctx.fillStyle = g;
-            mctx.beginPath();
-            mctx.arc(bx, by, radius, 0, Math.PI * 2);
-            mctx.fill();
+            /* Seed the brush the moment the pointer first lands on
+               the face, so the reveal starts immediately on hover
+               even before the mouse moves; the per-frame paint below
+               then keeps following it. */
+            if (faceHovered && !wasFaceHovered) paintBrushAt(bx, by);
+            paintBrushAt(bx, by);
           }
+          wasFaceHovered = faceHovered;
 
           /* Draw the overlay illustration through the mask,
              registered to the model underneath by the face itself:
