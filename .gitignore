@@ -1,0 +1,15 @@
+# Secrets / environment — never commit real env files
+.env
+.env.*
+!.env.example
+
+# Vercel / Node tooling
+.vercel
+node_modules/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

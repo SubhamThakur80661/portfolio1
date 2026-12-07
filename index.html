@@ -1679,7 +1679,7 @@ body{margin:0}
           for (var k = 0; k < 5; k++) { var err = bez(t, 0.5, 0.15) - x; if (Math.abs(err) < 1e-4) break; t -= err / Math.max(0.0001, bezD(t, 0.5, 0.15)); }
           return bez(t, 0, 1);
         }
-        function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+        function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
 
         var cards = [];
         for (var i = 0; i < N; i++) {
@@ -1693,7 +1693,7 @@ body{margin:0}
           a.innerHTML =
             '<span class="face back"><span class="mono serif">' + esc(pr.name.charAt(0)) + '</span><span class="brepo">' + esc(pr.repo) + '</span></span>' +
             '<span class="face front"><span class="cover">' +
-              '<span class="art"><img src="assets/p2/cards/' + pr.img + '" alt="" />' + (pr.vid ? '<video muted loop playsinline preload="metadata"><source src="assets/p2/cards/' + pr.vid + '" type="video/mp4" /><source src="assets/p2/cards/' + pr.vid.replace('.mp4', '.webm') + '" type="video/webm" /></video>' : '') + '</span>' +
+              '<span class="art"><img src="assets/p2/cards/' + esc(pr.img) + '" alt="" />' + (pr.vid ? '<video muted loop playsinline preload="metadata"><source src="assets/p2/cards/' + esc(pr.vid) + '" type="video/mp4" /><source src="assets/p2/cards/' + esc(pr.vid.replace('.mp4', '.webm')) + '" type="video/webm" /></video>' : '') + '</span>' +
               '<span class="shade"></span>' +
               '<span class="cap"><span class="name serif">' + esc(pr.name) + '</span><span class="line">' + esc(pr.line) + '</span></span>' +
               '<span class="meta"><span class="dot"></span>' + esc(pr.lang) + '<span class="go">' + (pr.live ? "Live ↗" : "GitHub ↗") + '</span></span>' +
